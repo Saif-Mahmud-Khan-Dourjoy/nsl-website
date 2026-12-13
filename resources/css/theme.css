@@ -1,0 +1,110 @@
+/* Shared by app.css (public site) and admin.css: fonts, design tokens, base styles. */
+
+/* ------------------------------------------------------------------
+   Fonts (self-hosted, copied from design/fonts)
+   ------------------------------------------------------------------ */
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 300; font-display: swap; src: url('../fonts/archivo/archivo-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/archivo/archivo-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/archivo/archivo-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif/instrument-serif-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/inter/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/manrope/manrope-latin-600-normal.woff2') format('woff2'); }
+
+/* ------------------------------------------------------------------
+   Design tokens (design/tokens.md)
+   ------------------------------------------------------------------ */
+@theme {
+    --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-archivo: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-inter: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-inter-tight: 'Inter Tight', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+    --font-dm: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-manrope: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+    --color-navy: #0e1620;          /* hero, products, footer, main text */
+    --color-ink: #0a0f16;           /* tech stack background */
+    --color-page: #eff2f5;          /* page background, light text on dark */
+    --color-paper: #fafafa;         /* contact background */
+    --color-lime: #8cc63f;          /* Book a Call, See all, lifetime card */
+    --color-lime-light: #98d942;    /* form button, footer */
+    --color-lime-tech: #8dc63f;     /* tech heading accent */
+    --color-lime-deep: #7bbc25;     /* "your" accent */
+    --color-blue: #1b78be;
+    --color-blue-link: #1158e0;
+    --color-sky: #7fc4ee;
+    --color-violet: #a24bff;
+    --color-muted: #6a6f75;
+    --color-on-lime: #1d1e25;
+    --color-card-ink: #0b0b0f;
+    --color-quote: #1e2a36;
+    --color-line: #cfcfcf;
+
+    /* tech stack palette */
+    --color-tech-card: #131921;
+    --color-tech-border: #222a35;
+    --color-tech-tile: #1a222d;
+    --color-tech-tag: #2a333f;
+    --color-tech-tag-text: #c9cfd7;
+    --color-tech-text: #a3abb6;
+    --color-tech-num: #7d8693; /* Figma #6b7380 lightened to pass 4.5:1 on the card */
+    --color-tech-label: #7a828e;
+    --color-tech-connector: #3a5a1e;
+
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-slide: cubic-bezier(0.65, 0, 0.35, 1);
+
+    --animate-marquee: marquee var(--marquee-duration, 30s) linear infinite;
+    --animate-marquee-reverse: marquee-reverse var(--marquee-duration, 30s) linear infinite;
+    --animate-scroll-up: scroll-up var(--scroll-duration, 12s) linear infinite;
+
+    @keyframes marquee {
+        from { transform: translate3d(0, 0, 0); }
+        to { transform: translate3d(-50%, 0, 0); }
+    }
+    @keyframes marquee-reverse {
+        from { transform: translate3d(-50%, 0, 0); }
+        to { transform: translate3d(0, 0, 0); }
+    }
+    @keyframes scroll-up {
+        from { transform: translate3d(0, 0, 0); }
+        to { transform: translate3d(0, -50%, 0); }
+    }
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+    body {
+        @apply bg-page font-sans text-navy antialiased;
+        text-rendering: optimizeLegibility;
+    }
+    :focus-visible {
+        outline: 2px solid var(--color-blue);
+        outline-offset: 3px;
+    }
+    .on-dark :focus-visible,
+    :is(.bg-navy, .bg-ink) :focus-visible {
+        outline-color: var(--color-lime);
+    }
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+/* Shared by site and admin. */
+@layer components {
+    /* Light sans heading with one or two serif-italic words: <x-heading> wraps them in <em>. */
+    .heading em {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 400;
+        letter-spacing: var(--heading-em-tracking, -0.02em);
+    }
+}

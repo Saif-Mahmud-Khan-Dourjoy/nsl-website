@@ -1,0 +1,311 @@
+@import 'tailwindcss' source(none);
+@import './theme.css';
+
+@source '../views';
+@source not '../views/admin';
+@source not '../views/components/admin';
+@source not '../views/components/layouts/admin.blade.php';
+@source '../js';
+@source not '../js/admin.js';
+@source '../../config';
+@source '../../app';
+
+/* ------------------------------------------------------------------
+   Components
+   ------------------------------------------------------------------ */
+@layer components {
+    /* Selected Products stage: sizes per breakpoint (1440: 1000x565 main, 473x474 next, gap 104, left 127) */
+    .products-stage {
+        --start: 20px;
+        --gap: 16px;
+        --card-w: calc(100vw - 40px);
+        --card-h: calc(var(--card-w) * 0.565);
+        --side-w: calc(var(--card-w) * 0.62);
+        --side-h: calc(var(--card-h) * 0.84);
+        --head-l: 0px;
+        --head-r: 0px;
+        --radius: 18px;
+    }
+    /*
+     * Tablet and up: the panel pins while products change, so it should fit the viewport.
+     * The card scales with viewport height (--reserve = everything that isn't the card),
+     * between a readable minimum and the design size (1000x565 at 1440).
+     */
+    @media (min-width: 768px) {
+        .products-stage {
+            --start: 40px;
+            --gap: 48px;
+            --reserve: 440px;
+            --card-w: clamp(min(560px, 76vw), (100svh - var(--reserve)) * 1.77, min(76vw, 1000px));
+            --side-w: calc(var(--card-w) * 0.473);
+            --side-h: calc(var(--card-w) * 0.474);
+            --radius: 25px;
+        }
+    }
+    @media (min-width: 1280px) {
+        .products-stage {
+            --start: max(127px, calc((100vw - 1440px) / 2 + 127px));
+            --gap: calc(var(--card-w) * 0.104);
+            --reserve: 500px;
+            --card-w: clamp(640px, (100svh - var(--reserve)) * 1.77, 1000px);
+            --head-l: 41px;
+            --head-r: 23px;
+        }
+    }
+    .products-track {
+        display: flex;
+        align-items: center;
+        gap: var(--gap);
+        height: var(--card-h);
+        padding-inline-start: var(--start);
+        transform: translate3d(calc((var(--side-w) + var(--gap)) * var(--active) * -1), 0, 0);
+        transition: transform 1.2s var(--ease-slide);
+        will-change: transform;
+    }
+    .product-card {
+        flex: none;
+        width: var(--side-w);
+        height: var(--side-h);
+        overflow: hidden;
+        border-radius: var(--radius);
+        background: #e8e8e8;
+        cursor: pointer;
+        transition:
+            width 1.2s var(--ease-slide),
+            height 1.2s var(--ease-slide),
+            opacity 1.2s var(--ease-slide);
+    }
+    .product-card.is-active {
+        width: var(--card-w);
+        height: var(--card-h);
+        cursor: default;
+    }
+    .product-card.is-past {
+        opacity: 0;
+    }
+    .product-caption {
+        opacity: 0;
+        transform: translate3d(40px, 0, 0);
+        visibility: hidden;
+        transition:
+            opacity 0.6s ease,
+            transform 1.2s var(--ease-slide),
+            visibility 0s linear 0.6s;
+    }
+    .product-caption.is-active {
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+        transition:
+            opacity 0.8s ease 0.35s,
+            transform 1.2s var(--ease-slide),
+            visibility 0s;
+    }
+}
+
+@layer utilities {
+    .scrollbar-none {
+        scrollbar-width: none;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
+    }
+    /* Pause marquees on hover/focus for readability */
+    .marquee:hover .marquee-track,
+    .marquee:focus-within .marquee-track {
+        animation-play-state: paused;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Reduced motion: stop marquees and auto-scroll (hero stars stay static; see starfield.js)
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    .marquee {
+        overflow-x: auto;
+    }
+    .marquee-track {
+        animation: none !important;
+    }
+}
+
+/* Below-the-fold sections: the browser skips their style, layout and paint until they near the viewport.
+   "auto" remembers the real height once rendered, so the scrollbar and #anchors stay stable. */
+@utility defer-render {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
+}
+
+/*
+ * Scroll reveal (not in the prototype; see design/MISSING.md). app.js adds .reveal-ready to <html>
+ * only when motion is allowed and IntersectionObserver exists, so content is never hidden without JS.
+ * Uses an animation on opacity + translate so it doesn't fight the elements' own hover transitions.
+ */
+html.reveal-ready [data-reveal]:not(.is-revealed),
+html.reveal-ready [data-reveal-stagger] > :not(.is-revealed) {
+    opacity: 0;
+}
+html.reveal-ready .is-revealed {
+    animation: reveal-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms) both;
+}
+@keyframes reveal-up {
+    from {
+        opacity: 0;
+        translate: 0 28px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/*
+ * Title drop (Expertise and Products headings): every few seconds each line slips out and drops back in
+ * from a few pixels above; the second line follows the first. Starts once the heading has been revealed,
+ * so it never runs for reduced-motion visitors (no .reveal-ready, so no .is-revealed).
+ */
+.title-drop {
+    display: inline-block;
+}
+.is-revealed .title-drop {
+    animation: title-drop 4.8s cubic-bezier(0.16, 1, 0.3, 1) calc(1s + var(--drop-delay, 0s)) infinite;
+}
+/* 0-4%: slip out downwards (0.2s) · 4-18%: drop back in from 14px above (0.67s) · then rest */
+@keyframes title-drop {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+    4% {
+        transform: translate3d(0, 6px, 0);
+        opacity: 0;
+    }
+    4.01% {
+        transform: translate3d(0, -14px, 0);
+        opacity: 0;
+    }
+    18%,
+    100% {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Hero stars (drawn and moved by js/components/starfield.js).
+   .hero-star is a zero-size point the script moves along an outline; the dot and the flare are centred on it.
+   Each star sets --star (colour), --star-size and its own twinkle pace.
+   ------------------------------------------------------------------ */
+.hero-star {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+}
+
+.star-dot,
+.star-flare {
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: -50% -50%;
+    border-radius: 9999px;
+}
+
+.star-dot {
+    width: var(--star-size);
+    height: var(--star-size);
+    background: var(--star);
+    box-shadow: 0 0 calc(var(--star-size) * 2) var(--star);
+    animation: star-twinkle var(--twinkle, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@keyframes star-twinkle {
+    0%,
+    100% {
+        opacity: 1;
+        scale: 1;
+    }
+    50% {
+        opacity: 0.55;
+        scale: 0.8;
+    }
+}
+
+/* Flare: a bright core with a soft halo and a four-point glint that turns a little as it fades. */
+.star-flare {
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    box-shadow:
+        0 0 6px 2px #fff,
+        0 0 18px 6px var(--star);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.star-flare::before,
+.star-flare::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34px;
+    height: 1.5px;
+    translate: -50% -50%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, #fff 45%, #fff 55%, transparent);
+}
+
+.star-flare::after {
+    rotate: 90deg;
+}
+
+.is-flaring .star-flare {
+    animation: star-flare 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.is-flaring .star-dot {
+    animation: star-flash 1.4s ease-out both;
+}
+
+@keyframes star-flare {
+    0% {
+        opacity: 0;
+        scale: 0.2;
+        rotate: 0deg;
+    }
+    22% {
+        opacity: 1;
+        scale: 1.15;
+    }
+    45% {
+        opacity: 0.85;
+        scale: 0.95;
+    }
+    100% {
+        opacity: 0;
+        scale: 0.4;
+        rotate: 45deg;
+    }
+}
+
+@keyframes star-flash {
+    0%,
+    100% {
+        scale: 1;
+    }
+    22% {
+        scale: 1.8;
+    }
+}

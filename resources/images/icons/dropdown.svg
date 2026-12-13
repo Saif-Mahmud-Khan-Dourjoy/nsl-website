@@ -1,0 +1,10 @@
+<svg width="443" height="18" viewBox="0 0 443 18" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<rect width="19" height="18" fill="url(#pattern0_2006_2586)"/>
+<path d="M429 7L433 11L437 7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#111111"/>
+<defs>
+<pattern id="pattern0_2006_2586" patternContentUnits="objectBoundingBox" width="1" height="1">
+<use xlink:href="#image0_2006_2586" transform="matrix(0.00226244 0 0 0.0555556 0 0.333333)"/>
+</pattern>
+<image id="image0_2006_2586" width="10" height="6" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAYAAAD68A/GAAAAk0lEQVR4AWyNPQoCMRSENzmPhb3gAcRS2cY2P+JxViU/tZWgZxA8gIXnSfxeWBaLDTO8yczkRXcc59yaMQvv/UoCbYxZ1lpf1tqTGP8Ur5TyprzQOecPxQOFgeDIbBj1IFkI4du+pnwj7eFZCkLRsB+zrhUxupTSXSm1R1/hhU078dANU1FuMcYHc8uDDZue6Ak/AAAA//8pDiSUAAAABklEQVQDACGROgfp8DooAAAAAElFTkSuQmCC"/>
+</defs>
+</svg>

@@ -1,0 +1,93 @@
+@import 'tailwindcss' source(none);
+@import './theme.css';
+@import './fonts-deferred.css';
+
+@source '../views/admin';
+@source '../views/components/admin';
+@source '../views/components/layouts/admin.blade.php';
+@source '../views/components/icon.blade.php';
+@source '../js/admin.js';
+
+/* Admin UI: same tokens and fonts as the site, quieter surfaces. */
+@utility btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-archivo text-[15px] font-semibold whitespace-nowrap transition duration-200 disabled:pointer-events-none disabled:opacity-50;
+}
+
+@layer components {
+    /* Below md, table rows become stacked cards: the # column and header go, status and actions share a line. */
+    @media (width < 48rem) {
+        .admin-table thead,
+        .admin-table td:first-child {
+            display: none;
+        }
+        .admin-table tbody {
+            display: block;
+        }
+        .admin-table tr {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+        }
+        .admin-table td {
+            display: block;
+            min-width: 0;
+            max-width: none;
+            padding: 0 !important; /* beats the py-4/pl-6 utilities on the cells */
+        }
+        .admin-table td:last-child {
+            margin-left: auto;
+        }
+    }
+
+    /* relative: keeps absolutely positioned sr-only labels inside the card's scroll box */
+    .admin-card {
+        @apply relative rounded-[22px] border border-navy/8 bg-white shadow-[0_1px_2px_rgb(14_22_32/0.04),0_12px_32px_-18px_rgb(14_22_32/0.18)];
+    }
+
+    .btn-primary {
+        @apply btn bg-lime text-on-lime hover:shadow-[0_8px_24px_-8px_rgb(140_198_63/0.7)] hover:brightness-105;
+    }
+    .btn-dark {
+        @apply btn bg-navy text-white hover:bg-navy/90;
+    }
+    .btn-ghost {
+        @apply btn border border-navy/12 bg-white text-navy hover:border-navy/25 hover:bg-page;
+    }
+    .btn-danger {
+        @apply btn bg-red-600 text-white hover:bg-red-700;
+    }
+    .icon-btn {
+        @apply grid size-9 place-items-center rounded-full text-navy/60 transition hover:bg-page hover:text-navy disabled:pointer-events-none disabled:opacity-30;
+    }
+
+    .field-label {
+        @apply mb-1.5 block font-archivo text-sm font-medium text-navy;
+    }
+    .field-hint {
+        @apply mt-1.5 font-archivo text-[13px] text-muted;
+    }
+    .field-error {
+        @apply mt-1.5 font-archivo text-[13px] font-medium text-red-600;
+    }
+    .field-input {
+        @apply block w-full rounded-xl border border-navy/12 bg-white px-4 py-3 font-archivo text-[15px] text-navy shadow-[inset_0_1px_2px_rgb(14_22_32/0.04)] transition placeholder:text-navy/35 hover:border-navy/25 focus:border-blue focus:ring-4 focus:ring-blue/12 focus:outline-none;
+    }
+    .field-input[aria-invalid='true'] {
+        @apply border-red-500 focus:border-red-500 focus:ring-red-500/12;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-archivo text-xs leading-none font-medium;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
