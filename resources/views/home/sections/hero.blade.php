@@ -43,7 +43,7 @@
                 We <em>Build</em> Digital Products<br class="hidden sm:inline"> That Drive <em>Results</em>
             </x-heading>
 
-            <x-pill-button :href="config('site.links.book_call')" class="mt-10 sm:mt-[33px]">Book a Call</x-pill-button>
+            <x-pill-button :href="config('site.links.book_call')" class="mt-10 sm:mt-[33px]">Schedule a Call</x-pill-button>
         </div>
     </div>
 </section>

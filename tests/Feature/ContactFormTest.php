@@ -30,7 +30,7 @@ class ContactFormTest extends TestCase
             'email' => 'Rafi@Example.com',
             'company_name' => 'Acme Ltd',
             'referral_source' => 'LinkedIn',
-            'service' => 'Web Design & Development',
+            'service' => 'Web Application Development',
             'project_details' => "We need a customer portal.\nAbout 8 weeks.",
         ], $overrides);
     }
@@ -47,7 +47,7 @@ class ContactFormTest extends TestCase
         $this->assertSame('rafi@example.com', $s->email);
         $this->assertSame('127.0.0.1', $s->ip_address);
 
-        Mail::assertQueued(ContactSubmissionReceived::class, fn ($mail) => $mail->hasTo(config('site.email'))
+        Mail::assertQueued(ContactSubmissionReceived::class, fn ($mail) => $mail->hasTo(config('site.contact_recipient'))
             && $mail->hasReplyTo('rafi@example.com')
             && $mail->submission->is($s));
     }

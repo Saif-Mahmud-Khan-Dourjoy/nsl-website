@@ -13,10 +13,11 @@
         x-data="storySlider"
     >
         <div class="flex items-end justify-between gap-4 px-5 sm:px-10">
-            <x-heading data-reveal
+            {{-- Each line rises from behind a mask (.lines-rise in app.css) --}}
+            <x-heading data-reveal data-reveal-repeat
                 id="stories-title"
-                class="font-archivo text-[clamp(2.125rem,4.44vw,4rem)] leading-[0.94] font-normal tracking-normal text-navy [--heading-em-tracking:0px]"
-            >Building with Neural Soft;<br><em>Client Stories</em></x-heading>
+                class="lines-rise font-archivo text-[clamp(2.125rem,4.44vw,4rem)] leading-[0.94] font-normal tracking-normal text-navy [--heading-em-tracking:0px]"
+            ><span class="line"><span class="line-in" style="--li: 0">Building with Neural Soft;</span></span><span class="line"><em class="line-in" style="--li: 1">Client Stories</em></span></x-heading>
 
             @if ($many)
                 <div class="flex shrink-0 gap-2.5 sm:gap-3 sm:translate-y-[19px]">

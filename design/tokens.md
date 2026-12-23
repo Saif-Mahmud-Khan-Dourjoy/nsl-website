@@ -70,7 +70,7 @@ Button 241x56, same style as Book a Call.
 Products: "Tafuri HRMS": "A smarter way to manage people, payroll, attendance, and everyday HR operations—all in one place." · "Tafuri ERP": "Unify sales, inventory, procurement, and finance in one platform."
 
 ## Benefits (cards radius 22, padding 32, border `#0E1620` 8%)
-Content width 1360. Sizes: plans 554x400 (gradient `#E7EFF7` → `#DDE9F3` 45% → `#D3E4C6`) · revisions 784x466 (`#E9F1F8` → `#D6E7F5`) · lifetime 439x380 (`#8CC63F`) · skills + team 899x380 (`#EAF1F7` → `#DCE9F4`).
+Content width 1360. Sizes: plans 554x400 (gradient `#E7EFF7` → `#DDE9F3` 45% → `#D3E4C6`) · revisions 784x400 (`#E9F1F8` → `#D6E7F5`) · lifetime 439x380 (`#8CC63F`) · skills + team 899x380 (`#EAF1F7` → `#DCE9F4`).
 Plan tabs: pill, padding 10/18, active `#0E1620`.
 Revisions text: "Revise as often as the work needs it, with lifetime support after handoff."
 Lifetime text: "We stay on after launch — fixes, updates, and a team that still knows your product."

@@ -12,8 +12,9 @@ Route::post('contact', ContactController::class)->middleware('throttle:contact')
 
 /*
 | Admin panel. No registration route: the single admin is seeded from .env.
+| The URL segment comes from ADMIN_PATH so it is not guessable in production.
 */
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix(config('site.admin_path'))->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [LoginController::class, 'show'])->name('login');
         Route::post('login', [LoginController::class, 'login'])->middleware('throttle:20,1')->name('login.attempt');
@@ -27,6 +28,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('clients', Admin\ClientController::class)->except('show');
         Route::resource('testimonials', Admin\TestimonialController::class)->except('show');
         Route::resource('faqs', Admin\FaqController::class)->except('show');
+        Route::put('technologies/section', Admin\TechSectionController::class)->name('technologies.section');
+        Route::resource('technologies', Admin\TechnologyController::class)->except('show');
+        Route::resource('tech-phases', Admin\TechPhaseController::class)->except('show');
 
         $types = array_keys(AdminResources::TYPES);
         Route::patch('{type}/{id}/toggle', Admin\ToggleActiveController::class)

@@ -12,10 +12,11 @@
     <div class="mx-auto flex max-w-[1083px] flex-col gap-14 lg:flex-row lg:justify-between lg:gap-12">
         {{-- Left --}}
         <div class="flex flex-col lg:w-[410px]">
-            <x-heading data-reveal
+            {{-- Words come out of a blur one by one, then a lime highlighter is drawn under "Experts" (app.css) --}}
+            <x-heading data-reveal data-reveal-repeat
                 id="contact-title"
-                class="font-archivo text-[clamp(2.375rem,3.6vw,3.25rem)] leading-[1.1] font-light tracking-[-1px] text-[#111]"
-            >Talk Directly with<br> Our <em>Experts</em></x-heading>
+                class="words-blur font-archivo text-[clamp(2.375rem,3.6vw,3.25rem)] leading-[1.1] font-light tracking-[-1px] text-[#111]"
+            ><span class="w" style="--wi: 0">Talk</span> <span class="w" style="--wi: 1">Directly</span> <span class="w" style="--wi: 2">with</span><br> <span class="w" style="--wi: 3">Our</span> <em class="w mark-sweep" style="--wi: 4">Experts</em></x-heading>
 
             <x-avatar-stack
                 class="mt-8"
@@ -91,20 +92,86 @@
                     @error('company_name')<p id="company_name-error" class="{{ $error }}">{{ $message }}</p>@enderror
                 </div>
 
+                {{-- Styled listbox over a hidden native select (js/components/select-menu.js). Without JS the native select shows. --}}
                 @foreach ([
-                    ['referral_source', 'How did you hear about us?', $c['referral_sources'], false],
-                    ['service', 'Service Required', config('home.services'), true],
-                ] as [$name, $text, $options, $required])
-                    <div class="sm:col-span-2">
-                        <label for="{{ $name }}" class="{{ $label }}">{{ $text }} @if ($required)<span aria-hidden="true">*</span>@endif</label>
+                    ['referral_source', 'How did you hear about us?', $c['referral_sources'], false, 'Select an option'],
+                    ['service', 'Service Required', config('home.services'), true, 'Select a service'],
+                ] as [$name, $text, $options, $required, $placeholder])
+                    @php $invalid = $errors->has($name); @endphp
+                    <div class="sm:col-span-2" x-data="selectMenu" @click.outside="hide(false)" @keydown.escape.prevent.stop="hide()">
+                        <label for="{{ $name }}" id="{{ $name }}-label" @click.prevent="$refs.button.focus(); show()" class="{{ $label }}">{{ $text }} @if ($required)<span aria-hidden="true">*</span>@endif</label>
                         <div class="relative">
-                            <select id="{{ $name }}" name="{{ $name }}" @if ($required) required @endif class="{{ str_replace('text-navy ', '', $input) }} appearance-none pt-[9px] pr-8 {{ old($name) ? 'text-navy' : 'text-navy/60' }}" onchange="this.classList.replace('text-navy/60', 'text-navy')" @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror>
-                                <option value="" disabled @selected(! old($name))></option>
+                            <select x-ref="select" @focus="$refs.button.focus()" id="{{ $name }}" name="{{ $name }}" @if ($required) required @endif class="{{ str_replace('text-navy ', '', $input) }} appearance-none pt-[9px] pr-8 {{ old($name) ? 'text-navy' : 'text-navy/60' }}" onchange="this.classList.replace('text-navy/60', 'text-navy')" @if ($invalid) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif>
+                                <option value="" disabled @selected(! old($name))>{{ $placeholder }}</option>
                                 @foreach ($options as $option)
                                     <option value="{{ $option }}" class="text-navy" @selected(old($name) === $option)>{{ $option }}</option>
                                 @endforeach
                             </select>
-                            <x-icon name="chevron-down" class="pointer-events-none absolute right-2 bottom-3 size-4 text-navy" />
+                            {{-- Chevron for the no-JS native select; removed once the styled button takes over --}}
+                            <span x-init="$el.remove()"><x-icon name="chevron-down" class="pointer-events-none absolute right-2 bottom-3 size-4 text-navy" /></span>
+
+                            <button
+                                type="button"
+                                x-ref="button"
+                                x-cloak
+                                @click="toggle()"
+                                @keydown.down.prevent="move(1)"
+                                @keydown.up.prevent="move(-1)"
+                                @keydown.home.prevent="open && move('first')"
+                                @keydown.end.prevent="open && move('last')"
+                                @keydown.enter.prevent="open ? choose(active) : show()"
+                                @keydown.space.prevent="open ? choose(active) : show()"
+                                @keydown.tab="hide(false)"
+                                @keydown="typeahead($event)"
+                                aria-haspopup="listbox"
+                                aria-controls="{{ $name }}-listbox"
+                                aria-labelledby="{{ $name }}-label {{ $name }}-value"
+                                :aria-expanded="open.toString()"
+                                :aria-activedescendant="open && active > -1 ? '{{ $name }}-option-' + active : null"
+                                @if ($invalid) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif
+                                @class([
+                                    'mt-1 flex w-full items-center justify-between gap-3 border-0 border-b bg-transparent px-0 pt-[9px] pb-[6px] text-left font-dm text-[13px] transition-colors focus:outline-none focus-visible:border-navy',
+                                    'border-red-500' => $invalid,
+                                    'border-line' => ! $invalid,
+                                ])
+                                :class="open && 'border-navy'"
+                            >
+                                <span id="{{ $name }}-value" class="truncate" :class="value ? 'text-navy' : 'text-[12px] text-navy/60'" x-text="label || '{{ $placeholder }}'">{{ $placeholder }}</span>
+                                <x-icon name="chevron-down" class="size-4 text-navy transition-transform duration-300" ::class="open && 'rotate-180'" />
+                            </button>
+
+                            <ul
+                                x-ref="list"
+                                x-show="open"
+                                x-cloak
+                                x-transition:enter="transition duration-200 ease-out"
+                                x-transition:enter-start="opacity-0 -translate-y-1 scale-[0.98]"
+                                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                x-transition:leave="transition duration-150 ease-in"
+                                x-transition:leave-start="opacity-100"
+                                x-transition:leave-end="opacity-0"
+                                id="{{ $name }}-listbox"
+                                role="listbox"
+                                aria-labelledby="{{ $name }}-label"
+                                class="absolute inset-x-0 top-[calc(100%+8px)] z-30 max-h-64 origin-top overflow-y-auto rounded-2xl border border-navy/8 bg-white p-1.5 shadow-[0_24px_48px_-20px_rgb(14_22_32/0.35)]"
+                            >
+                                <template x-for="(option, index) in options" :key="option.value">
+                                    <li
+                                        :id="'{{ $name }}-option-' + index"
+                                        role="option"
+                                        :aria-selected="(option.value === value).toString()"
+                                        @click="choose(index)"
+                                        @mousemove="active = index"
+                                        class="flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 font-dm text-sm text-navy transition-colors"
+                                        :class="{ 'bg-page': active === index, 'font-medium': option.value === value }"
+                                    >
+                                        <span x-text="option.label"></span>
+                                        <span x-show="option.value === value" class="grid size-5 place-items-center rounded-full bg-lime-light text-navy" aria-hidden="true">
+                                            <x-icon name="check" class="size-3" />
+                                        </span>
+                                    </li>
+                                </template>
+                            </ul>
                         </div>
                         @error($name)<p id="{{ $name }}-error" class="{{ $error }}">{{ $message }}</p>@enderror
                     </div>
@@ -124,7 +191,7 @@
                     </button>
                     <p class="mt-3 text-center font-dm text-sm text-[#111]">
                         Not Interested to submit the form?
-                        <a href="{{ config('site.links.book_call') }}" class="font-semibold text-blue-link hover:underline">Book A Call Directly</a>
+                        <a href="{{ config('site.links.book_call') }}" class="font-semibold text-blue-link hover:underline">Schedule a Call Directly</a>
                     </p>
                 </div>
             </form>

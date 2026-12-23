@@ -14,92 +14,104 @@
    Components
    ------------------------------------------------------------------ */
 @layer components {
-    /* Selected Products stage: sizes per breakpoint (1440: 1000x565 main, 473x474 next, gap 104, left 127) */
+    /*
+     * Selected Products: one product at a time, image left and copy right (stacked on phones).
+     * All slides share one grid cell. The active one is in place; the next ones wait off to the right
+     * and the earlier ones have moved off to the left, so scrolling down brings the next product in from
+     * the right and scrolling back sends it out the same way.
+     */
     .products-stage {
         --start: 20px;
-        --gap: 16px;
-        --card-w: calc(100vw - 40px);
-        --card-h: calc(var(--card-w) * 0.565);
-        --side-w: calc(var(--card-w) * 0.62);
-        --side-h: calc(var(--card-h) * 0.84);
         --head-l: 0px;
         --head-r: 0px;
         --radius: 18px;
+        --slide: 1.1s;
     }
-    /*
-     * Tablet and up: the panel pins while products change, so it should fit the viewport.
-     * The card scales with viewport height (--reserve = everything that isn't the card),
-     * between a readable minimum and the design size (1000x565 at 1440).
-     */
     @media (min-width: 768px) {
         .products-stage {
             --start: 40px;
-            --gap: 48px;
-            --reserve: 440px;
-            --card-w: clamp(min(560px, 76vw), (100svh - var(--reserve)) * 1.77, min(76vw, 1000px));
-            --side-w: calc(var(--card-w) * 0.473);
-            --side-h: calc(var(--card-w) * 0.474);
             --radius: 25px;
         }
     }
     @media (min-width: 1280px) {
         .products-stage {
             --start: max(127px, calc((100vw - 1440px) / 2 + 127px));
-            --gap: calc(var(--card-w) * 0.104);
-            --reserve: 500px;
-            --card-w: clamp(640px, (100svh - var(--reserve)) * 1.77, 1000px);
             --head-l: 41px;
             --head-r: 23px;
         }
     }
-    .products-track {
-        display: flex;
-        align-items: center;
-        gap: var(--gap);
-        height: var(--card-h);
-        padding-inline-start: var(--start);
-        transform: translate3d(calc((var(--side-w) + var(--gap)) * var(--active) * -1), 0, 0);
-        transition: transform 1.2s var(--ease-slide);
-        will-change: transform;
+    .product-slides {
+        display: grid;
     }
-    .product-card {
-        flex: none;
-        width: var(--side-w);
-        height: var(--side-h);
+    .product-slide {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        visibility: hidden;
+        pointer-events: none;
+        transition: visibility 0s linear var(--slide);
+    }
+    /*
+     * Tablet and up: side by side. The image takes about 58% of the row but also shrinks on short
+     * screens so the pinned panel (heading + slide) fits the viewport (--reserve = everything else).
+     */
+    @media (min-width: 768px) {
+        .product-slide {
+            --reserve: 450px;
+            display: grid;
+            grid-template-columns: min(58%, (100svh - var(--reserve)) * 1.77) minmax(0, 1fr);
+            align-items: center;
+            gap: clamp(32px, 5vw, 88px);
+        }
+    }
+    @media (min-width: 1280px) {
+        .product-slide {
+            --reserve: 480px;
+        }
+    }
+    .product-slide.is-active {
+        visibility: visible;
+        pointer-events: auto;
+        transition: visibility 0s;
+    }
+    .product-media {
+        aspect-ratio: 1000 / 565;
         overflow: hidden;
         border-radius: var(--radius);
         background: #e8e8e8;
-        cursor: pointer;
+        box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+        transform: translate3d(100vw, 0, 0);
         transition:
-            width 1.2s var(--ease-slide),
-            height 1.2s var(--ease-slide),
-            opacity 1.2s var(--ease-slide);
+            transform var(--slide) var(--ease-slide),
+            opacity var(--slide) var(--ease-slide);
     }
-    .product-card.is-active {
-        width: var(--card-w);
-        height: var(--card-h);
-        cursor: default;
-    }
-    .product-card.is-past {
+    .product-copy {
+        max-width: 520px;
         opacity: 0;
-    }
-    .product-caption {
-        opacity: 0;
-        transform: translate3d(40px, 0, 0);
-        visibility: hidden;
+        transform: translate3d(60vw, 0, 0);
         transition:
-            opacity 0.6s ease,
-            transform 1.2s var(--ease-slide),
-            visibility 0s linear 0.6s;
+            transform var(--slide) var(--ease-slide),
+            opacity 0.5s ease;
     }
-    .product-caption.is-active {
+    /* In place: the image lands first and the copy follows a beat later. */
+    .is-active .product-media {
+        transform: none;
+    }
+    .is-active .product-copy {
         opacity: 1;
         transform: none;
-        visibility: visible;
         transition:
-            opacity 0.8s ease 0.35s,
-            transform 1.2s var(--ease-slide),
-            visibility 0s;
+            transform var(--slide) var(--ease-slide) 0.12s,
+            opacity 0.7s ease 0.3s;
+    }
+    /* Leaving to the left: drifts back and fades rather than racing across the screen. */
+    .is-past .product-media {
+        opacity: 0;
+        transform: translate3d(-18%, 0, 0) scale(0.92);
+    }
+    .is-past .product-copy {
+        transform: translate3d(-80px, 0, 0);
     }
 }
 
@@ -308,4 +320,499 @@ html.reveal-ready .is-revealed {
     22% {
         scale: 1.8;
     }
+}
+
+/* ------------------------------------------------------------------
+   Benefits
+   ------------------------------------------------------------------ */
+
+/*
+ * Heading typewriter (js/components/type-heading.js): letters keep their space while hidden and pop in as
+ * they are typed, so nothing reflows. Only applies once the script has
+ * taken over (.is-typewriter), so the heading always shows without it.
+ */
+.is-typewriter .type-letter {
+    opacity: 0;
+}
+.is-typewriter .type-letter.is-on {
+    opacity: 1;
+    animation: letter-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes letter-in {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+        translate: 0 0.18em;
+    }
+}
+/* Engagement plans: bullets rise in one by one whenever their panel is shown (display none -> block restarts it). */
+.plan-bullet {
+    animation: plan-bullet-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(0.15s + var(--i) * 90ms) both;
+}
+@keyframes plan-bullet-in {
+    from {
+        opacity: 0;
+        translate: 14px 0;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+/* Engagement plans: the card illustration lifts and settles on each tab change (two names so it restarts). */
+.plan-nudge-a {
+    animation: plan-nudge-a 0.9s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.plan-nudge-b {
+    animation: plan-nudge-b 0.9s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@keyframes plan-nudge-a {
+    40% {
+        translate: -6px -12px;
+        rotate: 2.5deg;
+    }
+}
+@keyframes plan-nudge-b {
+    40% {
+        translate: -6px -12px;
+        rotate: 2.5deg;
+    }
+}
+
+/*
+ * Revisions chat (js/components/chat-typing.js): rows wait invisible (keeping their space), appear with a
+ * "typing" indicator, then the text types out. Without the script the rows simply show.
+ */
+[x-data="chatTyping"] .chat-message {
+    transition:
+        opacity 0.4s ease,
+        translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[x-data="chatTyping"].is-playing .chat-message:not(.is-shown) {
+    opacity: 0;
+    translate: 0 8px;
+}
+.chat-typing {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    display: none;
+    gap: 4px;
+    padding: 6px 9px;
+    translate: 0 -50%;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.08);
+}
+.is-typing .chat-typing {
+    display: inline-flex;
+}
+.is-typing [data-text] {
+    visibility: hidden;
+}
+.chat-typing i {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.7);
+    animation: chat-dot 1s ease-in-out infinite;
+}
+.chat-typing i:nth-child(2) {
+    animation-delay: 0.15s;
+}
+.chat-typing i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+@keyframes chat-dot {
+    0%,
+    60%,
+    100% {
+        opacity: 0.35;
+        translate: 0 0;
+    }
+    30% {
+        opacity: 1;
+        translate: 0 -3px;
+    }
+}
+
+
+/* ------------------------------------------------------------------
+   Section headline motion (client request 2026-12-13; see design/MISSING.md).
+   All of it waits for html.reveal-ready (JS on, motion allowed) and runs once the element is revealed,
+   so without JS or with reduced motion every heading simply shows. Where the parts animate, the
+   heading's own fade-up is switched off.
+   ------------------------------------------------------------------ */
+html.reveal-ready .lines-rise.is-revealed,
+html.reveal-ready .words-blur.is-revealed,
+html.reveal-ready .split-flip.is-revealed {
+    animation: none;
+}
+
+/* Tech heading intro (js/components/type-heading.js): each word wipes in from the left before the typing. */
+.intro-word {
+    display: inline-block;
+}
+.is-typewriter .intro-word {
+    opacity: 0;
+}
+.is-typewriter.is-intro .intro-word {
+    animation: intro-wipe 0.75s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--wi) * 110ms) both;
+}
+@keyframes intro-wipe {
+    from {
+        opacity: 0;
+        clip-path: inset(-20% 100% -20% 0);
+        translate: -0.25em 0;
+        filter: blur(6px);
+    }
+    to {
+        opacity: 1;
+        clip-path: inset(-20% -10% -20% 0);
+        translate: 0 0;
+        filter: blur(0);
+    }
+}
+
+/*
+ * Tech phases: each card is revealed when it comes into view. Once the first one is, the connectors draw
+ * (trunk, then the bar outwards, then the drops), and the cards fly in from four sides. The connectors are
+ * only hidden where :has() works, so they never stay hidden in older browsers.
+ */
+.tech-flow {
+    --fly-at: 0.15s;
+}
+@media (min-width: 1024px) {
+    .tech-flow {
+        --fly-at: 1.05s; /* after the connectors */
+    }
+}
+/*
+ * The connector tree (desktop): a trunk from the icon rows that forks into two rounded curves (one SVG, .c-root), then runs out
+ * along the bar and bends down, with a rounded elbow, into each card. Lines are 1.5px; the bar sits at 86px.
+ * Each side (.c-side-l / .c-side-r) covers the whole tree so the branches can use % of its width.
+ */
+.tech-tree {
+    --line: 1.5px;
+    --r: 22px; /* bend radius */
+    --bar: 86px;
+    --c: var(--color-tech-connector);
+}
+.tech-tree .c-root {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 23px); /* the trunk is at x 23 of the 46px drawing */
+    overflow: visible;
+    stroke: var(--c);
+    stroke-width: var(--line);
+}
+.tech-tree .c-drop {
+    position: absolute;
+    top: var(--bar);
+    height: calc(100% - var(--bar));
+    width: var(--line);
+    translate: -50% 0;
+    background: var(--c);
+}
+.tech-tree .c-side {
+    position: absolute;
+    inset: 0;
+}
+.tech-tree .c-branch {
+    position: absolute;
+    border: 0 solid var(--c);
+}
+/* Branch: along the bar from the fork, then down into the card at --x through a rounded elbow */
+.tech-tree .c-branch {
+    top: var(--bar);
+    bottom: 0;
+    border-top-width: var(--line);
+}
+.c-side-r .c-branch {
+    left: calc(50% + var(--r) - var(--line) / 2);
+    right: calc(100% - var(--x) - var(--line) / 2);
+    border-right-width: var(--line);
+    border-top-right-radius: var(--r);
+}
+.c-side-l .c-branch {
+    left: calc(var(--x) - var(--line) / 2);
+    right: calc(50% + var(--r) - var(--line) / 2);
+    border-left-width: var(--line);
+    border-top-left-radius: var(--r);
+}
+
+/* Drawing: the trunk and fork are drawn along their paths, then each side is uncovered outwards along the bar and then downwards. */
+html.reveal-ready .tech-flow:has(.tech-card) .c-root path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+html.reveal-ready .tech-flow:has(.tech-card) .c-drop {
+    transform-origin: top;
+    scale: 1 0;
+}
+html.reveal-ready .tech-flow:has(.tech-card) .c-side-r {
+    clip-path: inset(0 50% 0 calc(50% - 1px));
+}
+html.reveal-ready .tech-flow:has(.tech-card) .c-side-l {
+    clip-path: inset(0 calc(50% - 1px) 0 50%);
+}
+html.reveal-ready .tech-flow:has(.tech-card.is-revealed) .c-root path {
+    animation: draw-path 0.55s ease-in-out both;
+}
+@keyframes draw-path {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+html.reveal-ready .tech-flow:has(.tech-card.is-revealed) .c-drop {
+    animation: draw-line 0.4s ease-out 0.55s both;
+}
+html.reveal-ready .tech-flow:has(.tech-card.is-revealed) .c-side-r {
+    animation: branch-r 0.75s cubic-bezier(0.3, 0, 0.35, 1) 0.5s both;
+}
+html.reveal-ready .tech-flow:has(.tech-card.is-revealed) .c-side-l {
+    animation: branch-l 0.75s cubic-bezier(0.3, 0, 0.35, 1) 0.5s both;
+}
+/* 0-60%: out along the bar (everything below the bend still covered) · 60-100%: down into the cards */
+@keyframes branch-r {
+    0% {
+        clip-path: inset(0 50% calc(100% - var(--bar) - var(--r)) calc(50% - 1px));
+    }
+    60% {
+        clip-path: inset(0 0 calc(100% - var(--bar) - var(--r)) calc(50% - 1px));
+    }
+    100% {
+        clip-path: inset(0 0 0 calc(50% - 1px));
+    }
+}
+@keyframes branch-l {
+    0% {
+        clip-path: inset(0 calc(50% - 1px) calc(100% - var(--bar) - var(--r)) 50%);
+    }
+    60% {
+        clip-path: inset(0 calc(50% - 1px) calc(100% - var(--bar) - var(--r)) 0);
+    }
+    100% {
+        clip-path: inset(0 calc(50% - 1px) 0 0);
+    }
+}
+@keyframes draw-line {
+    to {
+        scale: 1 1;
+    }
+}
+html.reveal-ready .tech-flow .tech-card.is-revealed {
+    animation: fly-in 1s cubic-bezier(0.34, 1.25, 0.64, 1) both;
+}
+.tech-flow .tech-card:nth-child(1) {
+    --from: -180px 60px;
+    --turn: -9deg;
+    animation-delay: var(--fly-at) !important;
+}
+.tech-flow .tech-card:nth-child(2) {
+    --from: 0 200px;
+    --turn: 5deg;
+    animation-delay: calc(var(--fly-at) + 0.12s) !important;
+}
+.tech-flow .tech-card:nth-child(3) {
+    --from: 0 -200px;
+    --turn: -5deg;
+    animation-delay: calc(var(--fly-at) + 0.24s) !important;
+}
+.tech-flow .tech-card:nth-child(4) {
+    --from: 180px 60px;
+    --turn: 9deg;
+    animation-delay: calc(var(--fly-at) + 0.36s) !important;
+}
+@keyframes fly-in {
+    from {
+        opacity: 0;
+        translate: var(--from);
+        rotate: var(--turn);
+        scale: 0.86;
+    }
+    35% {
+        opacity: 1;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 1;
+    }
+}
+
+/* Client Stories and FAQ: each line rises from behind a mask with a slight tilt that straightens out. */
+.lines-rise .line {
+    display: block;
+    overflow: clip;
+    padding: 0 0.12em 0.1em 0;
+    margin-bottom: -0.1em;
+}
+.lines-rise .line-in {
+    display: inline-block;
+    transform-origin: 0 100%;
+}
+html.reveal-ready .lines-rise .line-in {
+    translate: 0 115%;
+}
+html.reveal-ready .lines-rise.is-revealed .line-in {
+    animation: line-rise 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--li) * 0.16s) both;
+}
+@keyframes line-rise {
+    from {
+        translate: 0 115%;
+        rotate: 4deg;
+    }
+    to {
+        translate: 0 0;
+        rotate: 0deg;
+    }
+}
+
+/* FAQ: "answered" gathers its letters from wide apart, out of a blur, after "Questions," has risen. */
+html.reveal-ready .lines-rise .track-in {
+    opacity: 0;
+}
+html.reveal-ready .lines-rise.is-revealed .track-in {
+    animation: track-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+@keyframes track-in {
+    from {
+        opacity: 0;
+        letter-spacing: 0.45em;
+        filter: blur(12px);
+    }
+    to {
+        opacity: 1; /* explicit: the resting style is opacity 0; letter-spacing returns to the heading's own */
+        filter: blur(0);
+    }
+}
+
+/* Contact: words come out of a blur one by one; then a lime highlighter is drawn under "Experts". */
+.words-blur .w {
+    display: inline-block;
+}
+html.reveal-ready .words-blur .w {
+    opacity: 0;
+}
+html.reveal-ready .words-blur.is-revealed .w {
+    animation: word-blur 0.85s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--wi) * 110ms) both;
+}
+@keyframes word-blur {
+    from {
+        opacity: 0;
+        filter: blur(12px);
+        translate: 0 0.3em;
+        scale: 0.96;
+    }
+    to {
+        opacity: 1; /* explicit: the resting style is opacity 0 until revealed */
+        filter: blur(0);
+        translate: 0 0;
+        scale: 1;
+    }
+}
+.mark-sweep {
+    position: relative;
+    isolation: isolate;
+}
+html.reveal-ready .mark-sweep::before {
+    content: '';
+    position: absolute;
+    right: -0.08em;
+    bottom: 0.08em;
+    left: -0.04em;
+    z-index: -1;
+    height: 0.4em;
+    border-radius: 0.12em;
+    background: rgb(140 198 63 / 0.45);
+    transform-origin: left;
+    scale: 0 1;
+}
+html.reveal-ready .words-blur.is-revealed .mark-sweep::before {
+    animation: draw-line 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.85s both;
+}
+
+/* Footer: the letters flip up in 3D one after another. */
+.split-flip {
+    perspective: 900px;
+}
+.split-flip .ch {
+    display: inline-block;
+    transform-origin: 50% 100%;
+}
+html.reveal-ready .split-flip .ch {
+    opacity: 0;
+}
+html.reveal-ready .split-flip.is-revealed .ch {
+    animation: char-flip 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--ci) * 38ms) both;
+}
+@keyframes char-flip {
+    from {
+        opacity: 0;
+        transform: rotateX(-95deg) translateY(0.25em);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ── "Schedule a Call" Calendly modal (components/calendly-modal.blade.php) ── */
+html:has(.calendly-dialog[open]) {
+    overflow: hidden;
+}
+.calendly-dialog[open] {
+    animation: calendly-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.calendly-dialog[open]::backdrop {
+    animation: calendly-fade 0.3s ease-out;
+}
+@keyframes calendly-in {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+}
+@keyframes calendly-fade {
+    from { opacity: 0; }
+}
+.calendly-grid {
+    background-image: linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse at top left, #000 10%, transparent 70%);
+}
+.calendly-step {
+    color: rgb(239 242 245 / 0.5);
+    transition: background-color 0.3s, color 0.3s;
+}
+.calendly-step-dot {
+    border-color: rgb(255 255 255 / 0.2);
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+.calendly-step-check { display: none; }
+/* Current step */
+.calendly-step[aria-current='step'] {
+    background: rgb(255 255 255 / 0.06);
+    color: #fff;
+}
+.calendly-step[aria-current='step'] .calendly-step-dot {
+    border-color: var(--color-lime);
+    color: var(--color-lime);
+    box-shadow: 0 0 0 5px rgb(140 198 63 / 0.15);
+}
+/* Finished steps */
+.calendly-step.is-done { color: rgb(239 242 245 / 0.8); }
+.calendly-step.is-done .calendly-step-dot {
+    background: var(--color-lime);
+    border-color: var(--color-lime);
+    color: var(--color-on-lime);
+}
+.calendly-step.is-done .calendly-step-num { display: none; }
+.calendly-step.is-done .calendly-step-check { display: block; }
+.calendly-progress {
+    width: calc(var(--calendly-step, 1) / 3 * 100%);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .calendly-dialog[open],
+    .calendly-dialog[open]::backdrop { animation: none; }
 }

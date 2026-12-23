@@ -2,6 +2,11 @@ import Alpine from 'alpinejs';
 import productsShowcase from './components/products-showcase';
 import storySlider from './components/story-slider';
 import starfield from './components/starfield';
+import planTabs from './components/plan-tabs';
+import chatTyping from './components/chat-typing';
+import typeHeading from './components/type-heading';
+import selectMenu from './components/select-menu';
+import initCalendly from './components/calendly';
 
 // Let Vite fingerprint static images and fonts so Blade can use Vite::asset().
 import.meta.glob(['../images/**', '../fonts/**/*.woff2'], { eager: false });
@@ -12,6 +17,10 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('productsShowcase', productsShowcase);
     Alpine.data('storySlider', storySlider);
     Alpine.data('starfield', starfield);
+    Alpine.data('planTabs', planTabs);
+    Alpine.data('chatTyping', chatTyping);
+    Alpine.data('typeHeading', typeHeading);
+    Alpine.data('selectMenu', selectMenu);
 
     // Floating nav "More" menu and mobile menu share this pattern.
     Alpine.data('disclosure', (open = false) => ({
@@ -50,28 +59,66 @@ document.addEventListener('alpine:init', () => {
 });
 
 Alpine.start();
+initCalendly();
 
 /*
  * Scroll reveal: [data-reveal] elements and the children of [data-reveal-stagger] fade up once
  * when they enter the viewport. Skipped entirely under prefers-reduced-motion.
+ * [data-reveal-repeat] elements (the animated section headings and tech cards) play again every time:
+ * once they are fully off screen they are reset, so the next scroll into view replays the animation.
  */
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('reveal-ready');
+
+    // [data-split-chars]: wrap each letter in a span (--ci = its index) for letter-by-letter reveals.
+    // The element keeps its full text in aria-label so screen readers don't spell it out.
+    document.querySelectorAll('[data-split-chars]').forEach((el) => {
+        el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        let i = 0;
+        nodes.forEach((node) => {
+            const frag = document.createDocumentFragment();
+            for (const ch of node.textContent.replace(/\s+/g, ' ')) {
+                if (ch === ' ') {
+                    frag.append(' ');
+                    continue;
+                }
+                const span = document.createElement('span');
+                span.className = 'ch';
+                span.setAttribute('aria-hidden', 'true');
+                span.style.setProperty('--ci', i++);
+                span.textContent = ch;
+                frag.append(span);
+            }
+            node.replaceWith(frag);
+        });
+    });
     const revealer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             entry.target.classList.add('is-revealed');
-            revealer.unobserve(entry.target);
+            if (!entry.target.hasAttribute('data-reveal-repeat')) revealer.unobserve(entry.target);
         });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+
+    // Reset only when the element has left the real viewport, so it never blinks out while partly visible.
+    const resetter = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) entry.target.classList.remove('is-revealed');
+        });
+    }, { threshold: 0 });
 
     document.querySelectorAll('[data-reveal]').forEach((el) => revealer.observe(el));
     document.querySelectorAll('[data-reveal-stagger]').forEach((group) => {
         [...group.children].forEach((child, i) => {
             child.style.setProperty('--reveal-delay', `${Math.min(i, 5) * 90}ms`);
+            if (group.hasAttribute('data-reveal-repeat')) child.setAttribute('data-reveal-repeat', '');
             revealer.observe(child);
         });
     });
+    document.querySelectorAll('[data-reveal-repeat]').forEach((el) => resetter.observe(el));
 }
 
 /*

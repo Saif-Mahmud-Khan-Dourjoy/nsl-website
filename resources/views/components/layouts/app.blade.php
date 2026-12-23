@@ -66,6 +66,10 @@
         <x-floating-nav />
     @endif
 
+    @if (str_starts_with(config('site.links.book_call'), 'https://calendly.com/'))
+        <x-calendly-modal :url="config('site.links.book_call')" />
+    @endif
+
     @stack('body')
 </body>
 </html>

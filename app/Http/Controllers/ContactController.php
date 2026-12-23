@@ -30,7 +30,8 @@ class ContactController extends Controller
             'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
         ]);
 
-        Mail::to(config('site.email'))->queue(new ContactSubmissionReceived($submission));
+        // Queued (QUEUE_CONNECTION=database): a queue worker sends it, retrying on SMTP failures.
+        Mail::to(config('site.contact_recipient'))->queue(new ContactSubmissionReceived($submission));
 
         return $back->with('contact_success', self::SUCCESS);
     }

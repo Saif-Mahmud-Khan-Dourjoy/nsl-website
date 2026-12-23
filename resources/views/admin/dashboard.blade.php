@@ -23,7 +23,7 @@
 
     {{-- Counts --}}
     <h2 class="mt-10 mb-4 font-mono text-xs tracking-[0.2em] text-muted uppercase">Content</h2>
-    <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="list">
+    <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="list">
         @foreach ($stats as $stat)
             <li>
                 <a href="{{ route("admin.{$stat['type']}.index") }}" class="admin-card group flex h-full flex-col p-6 transition hover:-translate-y-0.5 hover:border-navy/15">

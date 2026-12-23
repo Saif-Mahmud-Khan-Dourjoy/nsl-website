@@ -2,10 +2,11 @@
 @if ($faqs->isNotEmpty())
     <section id="faq" aria-labelledby="faq-title" class="defer-render bg-page px-5 pt-10 pb-16 sm:px-10 sm:pt-14 sm:pb-20 lg:pt-4 lg:pb-[84px]">
         <div class="mx-auto grid max-w-[1341px] gap-10 lg:grid-cols-[390px_1fr] lg:gap-[60px]">
-            <x-heading data-reveal
+            {{-- "Questions," rises from behind a mask, then "answered" draws its letters together out of a blur (app.css) --}}
+            <x-heading data-reveal data-reveal-repeat
                 id="faq-title"
-                class="font-archivo text-[clamp(2.75rem,4.3vw,3.875rem)] leading-[1] font-light tracking-[-2px] text-navy lg:pt-[13px] [--heading-em-tracking:-1px]"
-            >Questions,<br><em class="inline-block text-[1.55em] leading-[0.92]">answered</em></x-heading>
+                class="lines-rise font-archivo text-[clamp(2.75rem,4.3vw,3.875rem)] leading-[1] font-light tracking-[-2px] text-navy lg:pt-[13px] [--heading-em-tracking:-1px]"
+            ><span class="line"><span class="line-in" style="--li: 0">Questions,</span></span><em class="track-in inline-block text-[1.55em] leading-[0.92]">answered</em></x-heading>
 
             <div x-data="{ open: 0 }" data-reveal-stagger class="border-t border-navy/14">
                 @foreach ($faqs as $i => $faq)

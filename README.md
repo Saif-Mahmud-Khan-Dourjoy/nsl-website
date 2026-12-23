@@ -2,9 +2,9 @@
 
 The Neural Soft company site: a one-page home with an admin panel for the content that changes.
 
-- **Public:** `/`, the home page. Products, client logos, testimonials and FAQs come from the database; the rest of the copy lives in `config/home.php` and `config/site.php`.
-- **Admin:** `/admin`, one admin account (no registration). It manages products, clients, testimonials and FAQs: add, edit, hide/show, reorder, delete.
-- **Contact form:** submissions are saved to `contact_submissions` and emailed to the site address through the queue.
+- **Public:** `/`, the home page. Products, client logos, testimonials, FAQs and the tech stack (technologies, phase cards and the section's label and paragraph) come from the database; the rest of the copy lives in `config/home.php` and `config/site.php`.
+- **Admin:** `/admin`, one admin account (no registration). It manages products, clients, testimonials, FAQs, technologies and phase cards: add, edit, hide/show, reorder, delete.
+- **Contact form:** submissions are saved to `contact_submissions` and emailed to `CONTACT_MAIL_TO` through the queue.
 
 Stack: Laravel 13, PHP 8.4, Blade, MySQL 8, Vite 7, Tailwind CSS 4, Alpine.js 3.
 
@@ -21,7 +21,7 @@ Design sources: `MASTER_PROMPT.md` (spec), `design/tokens.md` (exact values), `d
 | Node.js | 20 or newer (only to build assets) |
 | Composer | 2 |
 
-`upload_max_filesize` and `post_max_size` must be at least `4M` (uploads are capped at 2 MB by validation).
+`upload_max_filesize` must be at least `10M` and `post_max_size` at least `12M` (product images are capped at 10 MB by validation, other uploads at 2 MB).
 
 ## Local setup
 
@@ -36,6 +36,7 @@ Edit `.env`:
 
 - `DB_*`: your database (create an empty `nsl_website` database first).
 - `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`: the admin account. The password must be at least 12 characters.
+- `CONTACT_MAIL_TO`: where contact form enquiries are emailed (default `sales.global@neural-semiconductor.com`).
 - `SITE_*`: contact email, phone, WhatsApp number, Book-a-Call / Facebook / LinkedIn / Careers URLs.
 
 Then:
@@ -68,7 +69,7 @@ Tests run on in-memory SQLite (see `phpunit.xml`), so they don't touch your data
 - admin login and rate limiting;
 - admin CRUD and validation;
 - image uploads and SVG sanitising;
-- the contact form: validation, honeypot, throttling and the queued email.
+- the contact form: validation, honeypot, throttling and the queued email to `CONTACT_MAIL_TO`.
 
 ## How things fit together
 
@@ -93,7 +94,7 @@ Images uploaded in the admin are checked, converted to WebP and resized. SVG cli
 - Set these in `.env`:
   - `APP_ENV=production`, `APP_DEBUG=false`;
   - `APP_URL=https://your-domain`, which is used for image and canonical URLs;
-  - a real `MAIL_*` SMTP configuration, plus `MAIL_FROM_ADDRESS` on your domain;
+  - a real `MAIL_*` SMTP configuration (Gmail: `smtp.gmail.com`, port 587, an App Password) and `MAIL_FROM_ADDRESS` matching the SMTP account;
   - `QUEUE_CONNECTION=database` (the default);
   - `SESSION_SECURE_COOKIE=true` when serving over HTTPS.
 - Never commit `.env`. It holds the app key, database and admin credentials.

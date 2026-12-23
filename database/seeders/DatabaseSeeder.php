@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             ClientSeeder::class,
             TestimonialSeeder::class,
             FaqSeeder::class,
+            TechStackSeeder::class,
         ]);
     }
 }

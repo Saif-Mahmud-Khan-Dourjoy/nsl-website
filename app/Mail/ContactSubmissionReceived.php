@@ -11,7 +11,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-/** Sent to the site address for every contact form submission. Queued; runs after the row is committed. */
+/** Sent to site.contact_recipient for every contact form submission. Queued; runs after the row is committed. */
 class ContactSubmissionReceived extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;

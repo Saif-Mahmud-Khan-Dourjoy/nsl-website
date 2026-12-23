@@ -30,7 +30,7 @@ class ProductRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['nullable', 'string', 'max:140', 'alpha_dash', Rule::unique('products', 'slug')->ignore($product)],
             'short_description' => ['required', 'string', 'max:300'],
-            'image' => [$product ? 'nullable' : 'required', 'file', 'extensions:jpg,jpeg,png,webp', 'mimes:jpg,jpeg,png,webp', 'max:2048', new SafeImage],
+            'image' => [$product ? 'nullable' : 'required', 'file', 'extensions:jpg,jpeg,png,webp', 'mimes:jpg,jpeg,png,webp', 'max:10240', new SafeImage],
             'url' => ['nullable', 'url:http,https', 'max:255'],
             'is_featured' => ['boolean'],
             'is_active' => ['boolean'],
@@ -39,6 +39,6 @@ class ProductRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['image.max' => 'The image may not be larger than 2 MB.'];
+        return ['image.max' => 'The image may not be larger than 10 MB.'];
     }
 }

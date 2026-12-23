@@ -12,39 +12,41 @@ return [
 
     'services' => [
         'User Experience Design',
-        'Mobile App Design & Development',
-        'Web Design & Development',
-        'SaaS Design & Development',
+        'Mobile App Development',
+        'Web Application Development',
+        'Enterprise Application & SaaS Development',
         'AI/ML Applications',
-        'Enterprise Applications',
+        'Cloud & DevOps',
     ],
 
     'expertise' => [
-        'intro' => 'From product thinking and experience design to development and launch, our specialists work together to move your digital product forward',
+        'intro' => 'From product discovery and experience design to software development, deployment and ongoing support, we deliver technology solutions tailored to your business needs.',
         'cards' => [
             ['title' => 'User Experience Design', 'lines' => ['User Experience', 'Design'], 'image' => 'expertise/ux-design.webp'],
-            ['title' => 'Mobile App Design & Development', 'lines' => ['Mobile App Design &', 'Development'], 'image' => 'expertise/mobile-app.webp'],
-            ['title' => 'Web Design & Development', 'lines' => ['Web Design &', 'Development'], 'image' => 'expertise/web-design.webp'],
-            ['title' => 'SaaS Design & Development', 'lines' => ['SaaS Design &', 'Development'], 'image' => 'expertise/saas.webp'],
+            ['title' => 'Mobile App Development', 'lines' => ['Mobile App', 'Development'], 'image' => 'expertise/mobile-app.webp'],
+            ['title' => 'Web Application Development', 'lines' => ['Web Application', 'Development'], 'image' => 'expertise/web-design.webp'],
+            ['title' => 'Enterprise Application & SaaS Development', 'lines' => ['Enterprise Application', '& SaaS Development'], 'image' => 'expertise/saas.webp'],
             ['title' => 'AI/ML Applications', 'lines' => ['AI/ML', 'Applications'], 'image' => 'expertise/ai-ml.webp'],
-            ['title' => 'Enterprise Applications', 'lines' => ['Enterprise', 'Applications'], 'image' => 'expertise/enterprise.webp'],
+            // Uses the old Enterprise image until a Cloud & DevOps image is supplied (design/MISSING.md).
+            ['title' => 'Cloud & DevOps', 'lines' => ['Cloud &', 'DevOps'], 'image' => 'expertise/enterprise.webp'],
         ],
     ],
 
     'benefits' => [
         'plans' => [
-            'title' => 'Flexible engagement plans',
-            'subtitle' => 'Pay your way',
+            'title' => 'Flexible Project Engagement Solutions',
+            'subtitle' => 'Choose an engagement model that fits your business needs and project goals.',
             'tabs' => [
                 // Only Monthly is designed; Quarterly and Annually are placeholders (design/MISSING.md).
-                'monthly' => ['label' => 'Monthly', 'bullets' => ['No commitment', 'Billed monthly, cancel any time']],
-                'quarterly' => ['label' => 'Quarterly', 'bullets' => ['Three-month roadmap', 'Billed quarterly, lower monthly rate']],
-                'annually' => ['label' => 'Annually', 'bullets' => ['Dedicated team all year', 'Billed yearly, best rate']],
+                // Kept free of cancellation and pricing claims until officially approved (content review 2026-12-20).
+                'monthly' => ['label' => 'Monthly', 'bullets' => ['Short-term or evolving scope', 'Billed monthly']],
+                'quarterly' => ['label' => 'Quarterly', 'bullets' => ['Three-month roadmap', 'Billed quarterly']],
+                'annually' => ['label' => 'Annually', 'bullets' => ['Dedicated team all year', 'Billed yearly']],
             ],
         ],
         'revisions' => [
-            'title' => 'Unlimited revisions',
-            'text' => 'Revise as often as the work needs it, with lifetime support after handoff.',
+            'title' => 'Collaborative Development',
+            'text' => 'Stay connected with our team through regular feedback and continuous improvements.',
             'channel' => 'landing-animation-feedback',
             'replies' => '3+',
             'messages' => [
@@ -55,53 +57,38 @@ return [
             ],
         ],
         'lifetime' => [
-            'title' => 'Lifetime support',
-            'text' => 'We stay on after launch — fixes, updates, and a team that still knows your product.',
-            'checklist' => ['Ongoing updates', 'Priority response', 'Quarterly health check'],
+            'title' => 'Post Launch Support',
+            'text' => 'Keep your solution running smoothly with ongoing maintenance, updates and technical support.',
+            'checklist' => ['Ongoing maintenance', 'Regular updates', 'Technical support'],
         ],
         'skills' => [
-            'title' => 'Diverse skill set',
-            'people' => [
-                ['name' => 'Sourov Dhali', 'role' => 'Product Designer', 'tags' => ['UX Specialist', 'Design System'], 'avatar' => 'avatars/contact-3.webp'],
-                ['name' => 'Tanvir Ahmed', 'role' => 'Creative Director', 'tags' => ['Brand Design', 'Direction'], 'avatar' => 'avatars/skill-1.webp'],
-                ['name' => 'Azaz Ahamed', 'role' => 'Sr Product Designer', 'tags' => ['UX Consultant', 'SaaS Design'], 'avatar' => 'avatars/chat-4.webp'],
-                ['name' => 'Tanvir Ahmed', 'role' => 'Creative Director', 'tags' => ['Brand Design', 'Direction'], 'avatar' => 'avatars/skill-1.webp'],
+            'title' => 'Multidisciplinary Expertise',
+            // Disciplines with icons instead of sample people and stock photos (content review 2026-12-20).
+            'disciplines' => [
+                ['name' => 'Product & UX Design', 'role' => 'Research, UI/UX, prototyping', 'tags' => ['UX Research', 'Design System'], 'icon' => 'layers'],
+                ['name' => 'Software Engineering', 'role' => 'Web, mobile and enterprise apps', 'tags' => ['Web', 'Mobile'], 'icon' => 'code'],
+                ['name' => 'Cloud & DevOps', 'role' => 'Deployment and infrastructure', 'tags' => ['Cloud', 'CI/CD'], 'icon' => 'box'],
+                ['name' => 'Quality Assurance', 'role' => 'Testing before every release', 'tags' => ['Manual', 'Automation'], 'icon' => 'check'],
             ],
         ],
         'team' => [
-            'title' => 'Hand-picked team',
-            'text' => 'Every engagement gets specialists chosen for the problem, not whoever is free.',
-            'more' => '9+',
-            'avatars' => ['avatars/team-1.webp', 'avatars/team-2.webp', 'avatars/team-3.webp'],
+            'title' => 'Dedicated Project Team',
+            'text' => 'Every project gets a dedicated team of specialists chosen for the problem, from kickoff to launch.',
+            // Role chips instead of sample team photos (content review 2026-12-20).
+            'roles' => ['Project Manager', 'Designers', 'Developers', 'QA Engineers'],
         ],
     ],
 
+    // Defaults only: both are edited at the top of the admin Technologies page (settings table).
     'tech' => [
         'label' => 'Stack coverage',
         'text' => 'Forty-two technologies in house, mapped to the phase they belong in. We build against the stack you already trust — never around it.',
-        'rows' => [
-            ['java', 'next-js', 'typescript', 'go', 'rust', 'python', 'java', 'php', 'laravel', 'net', 'kotlin'],
-            ['kafka', 'graphql', 'kubernetes', 'docker', 'terraform', 'aws', 'azure', 'google-cloud', 'kafka', 'spark', 'snowflake'],
-        ],
-        'names' => [
-            'java' => 'Java', 'next-js' => 'Next.js', 'typescript' => 'TypeScript', 'go' => 'Go', 'rust' => 'Rust',
-            'python' => 'Python', 'php' => 'PHP', 'laravel' => 'Laravel', 'net' => '.NET', 'kotlin' => 'Kotlin',
-            'kafka' => 'Kafka', 'graphql' => 'GraphQL', 'kubernetes' => 'Kubernetes', 'docker' => 'Docker',
-            'terraform' => 'Terraform', 'aws' => 'AWS', 'azure' => 'Azure', 'google-cloud' => 'Google Cloud',
-            'spark' => 'Spark', 'snowflake' => 'Snowflake', 'figma' => 'Figma', 'grafana' => 'Grafana', 'dbt' => 'dbt',
-            'react' => 'React', 'node-js' => 'Node.js', 'postgresql' => 'PostgreSQL',
-        ],
-        'cards' => [
-            ['number' => '01', 'title' => 'Discover & strategy', 'tools' => ['figma', 'grafana', 'dbt'], 'produces' => ['Discovery report', 'User personas', 'Scoped plan']],
-            ['number' => '02', 'title' => 'Design', 'tools' => ['figma', 'react', 'typescript', 'next-js'], 'produces' => ['Visual direction', 'UI screens', 'Design system']],
-            ['number' => '03', 'title' => 'Build', 'tools' => ['go', 'node-js', 'postgresql', 'kubernetes'], 'produces' => ['Codebase', 'CMS integration', 'CI pipeline']],
-            ['number' => '04', 'title' => 'Optimise', 'tools' => ['grafana', 'snowflake', 'aws'], 'produces' => ['Experiment plan', 'Perf budget', 'Launch report']],
-        ],
+        // Technologies and phase cards are managed in the admin (Technologies, Phase cards).
     ],
 
     'contact' => [
-        'intro' => 'You’ve scrolled this far, so we clearly have your attention. Now, let’s help you grab your customers’ attention with something they can’t ignore.',
-        'avatars' => ['avatars/contact-1.webp', 'avatars/contact-2.webp', 'avatars/contact-3.webp'],
+        'intro' => 'Tell us about your project and our team will get back to you to discuss your goals, timeline and the best way to move forward.',
+        'avatars' => ['avatars/kayum.webp', 'avatars/ashikur.webp', 'avatars/dourjoy.webp'],
         'more' => '5+',
         'referral_sources' => ['Google', 'Facebook', 'LinkedIn', 'Referral', 'Other'],
     ],

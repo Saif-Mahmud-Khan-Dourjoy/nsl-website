@@ -39,7 +39,7 @@ class HomePageTest extends TestCase
             ->assertSee('AI/ML')
             ->assertDontSee('AL/ML')
             ->assertSee('landing-animation-feedback')
-            ->assertSee('Discover &amp; strategy', false);
+            ->assertSee('Stack coverage'); // tech rows and phase cards come from the admin (TechStackManagementTest)
     }
 
     public function test_contact_form_has_csrf_honeypot_and_required_fields(): void
@@ -111,11 +111,22 @@ class HomePageTest extends TestCase
         $response->assertSee('id="expertise"', false)->assertSee('id="contact"', false);
     }
 
-    public function test_single_product_has_no_slider_controls(): void
+    public function test_products_show_one_slide_each_with_dots_instead_of_arrows(): void
+    {
+        Product::factory()->count(3)->create();
+
+        $html = $this->get('/')->assertOk()->assertDontSee('Next product')->assertDontSee('Previous product')->getContent();
+
+        $this->assertSame(3, substr_count($html, 'aria-roledescription="slide"'));
+        $this->assertStringNotContainsString('x-text="pad(', $html);
+        $this->assertSame(3, substr_count($html, '@click="go('));
+    }
+
+    public function test_single_product_has_no_dots(): void
     {
         Product::factory()->create();
 
-        $this->get('/')->assertDontSee('Next product');
+        $this->get('/')->assertOk()->assertDontSee('@click="go(', false);
     }
 
     public function test_testimonial_video_button_only_for_supported_urls(): void
@@ -126,5 +137,23 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertSee('Play video story from With Video')
             ->assertDontSee('Play video story from Bad Video');
+    }
+
+    public function test_calendly_booking_link_opens_the_in_site_scheduler(): void
+    {
+        config(['site.links.book_call' => 'https://calendly.com/neuralsoft/demo']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="calendly-modal"', false)
+            ->assertSee('data-url="https://calendly.com/neuralsoft/demo"', false)
+            ->assertSee('href="https://calendly.com/neuralsoft/demo"', false);
+    }
+
+    public function test_scheduler_is_not_rendered_without_a_calendly_link(): void
+    {
+        config(['site.links.book_call' => '#contact']);
+
+        $this->get('/')->assertOk()->assertDontSee('id="calendly-modal"', false);
     }
 }

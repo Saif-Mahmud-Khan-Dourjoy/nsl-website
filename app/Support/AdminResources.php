@@ -5,13 +5,15 @@ namespace App\Support;
 use App\Models\Client;
 use App\Models\Faq;
 use App\Models\Product;
+use App\Models\Technology;
+use App\Models\TechPhase;
 use App\Models\Testimonial;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The four content types managed in the admin panel.
+ * The content types managed in the admin panel.
  * Keys are the URL segments used by the resource routes.
  */
 class AdminResources
@@ -21,6 +23,8 @@ class AdminResources
         'clients' => ['model' => Client::class, 'label' => 'Clients', 'singular' => 'Client', 'icon' => 'building', 'title' => 'name'],
         'testimonials' => ['model' => Testimonial::class, 'label' => 'Testimonials', 'singular' => 'Testimonial', 'icon' => 'quote', 'title' => 'person_name'],
         'faqs' => ['model' => Faq::class, 'label' => 'FAQs', 'singular' => 'FAQ', 'icon' => 'help', 'title' => 'question'],
+        'technologies' => ['model' => Technology::class, 'label' => 'Technologies', 'singular' => 'Technology', 'icon' => 'code', 'title' => 'name'],
+        'tech-phases' => ['model' => TechPhase::class, 'label' => 'Phase cards', 'singular' => 'Phase card', 'icon' => 'layers', 'title' => 'title'],
     ];
 
     /** @return array{model: class-string<Model>, label: string, singular: string, icon: string, title: string} */

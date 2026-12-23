@@ -10,7 +10,7 @@
         files
     >
         <x-admin.image-field name="image" label="Product image" :current="$product->image_url" :required="! $editing"
-            hint="JPG, PNG or WebP, up to 2 MB. Shown at 1000 × 565, so a 2000 px wide image looks sharp." />
+            hint="JPG, PNG or WebP, up to 10 MB. Shown at 1000 × 565, so a 2000 px wide image looks sharp." />
         <x-admin.field name="name" label="Name" :value="$product->name" required :max="120" placeholder="Tafuri HRMS" />
         <x-admin.field name="short_description" label="Short description" type="textarea" :rows="3" :value="$product->short_description" required :max="300"
             hint="One or two sentences shown under the product name." />

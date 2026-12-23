@@ -20,7 +20,7 @@ class LayoutTest extends TestCase
             ->assertSee('Start a Project')
             ->assertSee('Let&rsquo;s build the', false)
             ->assertSee('&copy; '.now()->year.' Neural Soft', false)
-            ->assertSee('mailto:hello@neuralsoft.com', false);
+            ->assertSee('mailto:'.config('site.email'), false);
     }
 
     public function test_home_page_has_exactly_one_h1(): void

@@ -1,10 +1,11 @@
 /**
- * Selected Products: scroll-driven showcase.
+ * Selected Products: scroll-driven showcase, one product at a time.
  *
  * The section is made taller than its panel; the panel is position: sticky.
- * While pinned, vertical scroll progress picks the active product, and the
- * next product slides in from the right (CSS transitions, ~1.2s ease).
- * Buttons scroll the page to a product's zone, so keyboard users get the same result.
+ * While pinned, vertical scroll progress picks the active product: the next one slides in from the
+ * right and the current one moves off to the left (CSS transitions in app.css). Scrolling is the main
+ * control; the dots under the image show the position and scroll the page to a product when clicked.
+ * After the last product the page scrolls on.
  * With prefers-reduced-motion the global CSS removes the transitions; products still change on scroll.
  */
 const LEAD = 0.35;       // how early (in steps) the next product starts sliding in
@@ -65,14 +66,11 @@ export default (count = 1) => ({
             this.active = target;
             return;
         }
-        const sectionTop = window.scrollY + this.$el.getBoundingClientRect().top;
+        // $root, not $el: called from a dot's click handler, $el would be that button.
+        const sectionTop = window.scrollY + this.$root.getBoundingClientRect().top;
         // Middle of the target product's scroll zone.
         const top = sectionTop - this.stickyTop + Math.max(0, target - LEAD + 0.5) * this.step;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
-    },
-
-    pad(n) {
-        return String(n).padStart(2, '0');
     },
 });
